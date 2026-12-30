@@ -28,7 +28,7 @@ curl -I http://<route-host>
 **"Application is not available"** comes from the router, not your app. It usually means no ready pod is behind the Service:
 
 ```bash
-oc get endpointslices -n dev -l kubernetes.io/service-name=web
+oc describe service web -n dev           # Endpoints is empty if no pod is ready
 ```
 
 ## Services
@@ -115,8 +115,8 @@ Purpose: Find the broken part.
        ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ 2. Any Ready Pods Behind the Service?                                        │
-│    - oc get endpointslices -n dev -l kubernetes.io/service-name=web          │
-│    - None: check the pods, and the Service selector.                         │
+│    - oc describe service web -n dev                                          │
+│    - Endpoints is empty: check the pods, and the Service selector.           │
 └──────┬───────────────────────────────────────────────────────────────────────┘
        │
        ▼
