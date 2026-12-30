@@ -73,4 +73,89 @@ oc adm inspect namespace/dev --dest-dir=./inspect
 
 These files can contain host names, IP addresses and app logs. Send them only to your support case, and never put them in a public repo.
 
+## The flow in one view
+
+The same steps as plain text, so you can copy them into your own notes.
+
+```text
+================================================================================
+                       FROM PROBLEM TO CAUSE ON OPENSHIFT
+================================================================================
+
+[ 1. THE APP OR THE CLUSTER? ]
+==============================
+Purpose: Decide where to look.
+
+  SOMEBODY REPORTS A PROBLEM
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 1. Check the Cluster                                                         │
+│    - oc get clusteroperators                                                 │
+│    - oc get nodes                                                            │
+└──────┬───────────────────────────────────────────────────────────────────────┘
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 2. Compare the Projects                                                      │
+│      Many projects have it : look at the cluster                             │
+│      One project has it    : look at the app. Go to section 2.               │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+[ 2. ONE APP ]
+==============
+Purpose: Go from the overview to the details.
+
+  THE CLUSTER IS HEALTHY
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 1. Overview                                                                  │
+│    - oc status -n dev --suggest                                              │
+│    - oc get pods -n dev -o wide                                              │
+└──────┬───────────────────────────────────────────────────────────────────────┘
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 2. Events and Logs                                                           │
+│    - oc describe pod <pod> -n dev                                            │
+│    - oc logs <pod> -n dev --previous                                         │
+└──────┬───────────────────────────────────────────────────────────────────────┘
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 3. No Pod at All?                                                            │
+│    - oc describe replicaset -n dev -l <label>                                │
+│    - Usual reasons: a quota, or the SCC.                                     │
+└──────┬───────────────────────────────────────────────────────────────────────┘
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 4. Pods Are Fine, but Users Can't Reach It?                                  │
+│    - Check in this order: route, Service, endpoints, network policy.         │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+[ 3. ASK FOR HELP ]
+===================
+Purpose: Collect data for a support case (admin).
+
+  YOU CAN'T FIND THE CAUSE
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 1. Collect                                                                   │
+│    - oc adm must-gather --dest-dir=./must-gather                             │
+└──────┬───────────────────────────────────────────────────────────────────────┘
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 2. Keep It Private                                                           │
+│    - It can contain host names, IP addresses and logs.                       │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+```
+
 [Back to topics](README.md#topics)

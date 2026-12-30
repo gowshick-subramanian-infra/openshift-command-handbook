@@ -63,4 +63,76 @@ oc get pods -n openshift-dns -o wide
 oc get clusteroperator dns
 ```
 
+## The flow in one view
+
+The same steps as plain text, so you can copy them into your own notes.
+
+```text
+================================================================================
+                          FROM THE BROWSER TO THE POD
+================================================================================
+
+[ 1. THE NORMAL PATH ]
+======================
+Purpose: See which part does what.
+
+  A USER OPENS THE ROUTE'S ADDRESS
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 1. DNS                                                                       │
+│    - Turns the route's host name into the address of the router.             │
+└──────┬───────────────────────────────────────────────────────────────────────┘
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 2. Router and Route                                                          │
+│    - The route tells the router which Service the host name belongs to.      │
+│    - edge and reencrypt: the router opens the HTTPS traffic.                 │
+│    - passthrough: the router sends it on unopened.                           │
+└──────┬───────────────────────────────────────────────────────────────────────┘
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 3. Pod                                                                       │
+│    - The router sends the request to a Ready pod behind the Service.         │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+[ 2. "APPLICATION IS NOT AVAILABLE" ]
+=====================================
+Purpose: Find the broken part.
+
+  THE ROUTER SHOWS A 503 PAGE
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 1. Route                                                                     │
+│    - oc describe route web -n dev                                            │
+│    - Right host, Service and port?                                           │
+└──────┬───────────────────────────────────────────────────────────────────────┘
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 2. Any Ready Pods Behind the Service?                                        │
+│    - oc get endpointslices -n dev -l kubernetes.io/service-name=web          │
+│    - None: check the pods, and the Service selector.                         │
+└──────┬───────────────────────────────────────────────────────────────────────┘
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 3. Network Policy                                                            │
+│    - oc get networkpolicy -n dev                                             │
+│    - The policy must let the routers in.                                     │
+└──────┬───────────────────────────────────────────────────────────────────────┘
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 4. Routers (Admin)                                                           │
+│    - oc get pods -n openshift-ingress -o wide                                │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+```
+
 [Back to topics](README.md#topics)
